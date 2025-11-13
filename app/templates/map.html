@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8" />
+    <title>Global Shark Sightings Map</title>
+
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.plot.ly/plotly-latest.min.js"></script>
+
+<style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f0f0f0;
+        }
+        
+        #mapContainer {
+            height: calc(100vh - 80px);
+            width: 100%;
+            z-index: 1;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #0f3460 0%, #16213e 100%);
+            color: white;
+            padding: 15px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 4px 12px rgba(0, 212, 255, 0.2);
+            height: 80px;
+        }
+        
+        .header h1 {
+            font-size: 1.8rem;
+            font-weight: 700;
+            text-shadow: 0 2px 8px rgba(0, 212, 255, 0.3);
+        }
+        
+        .header-buttons {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .header-btn {
+            background: linear-gradient(135deg, #00d4ff 0%, #0099cc 100%);
+            color: #000;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 6px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.95rem;
+        }
+        
+        .header-btn:hover {
+            background: linear-gradient(135deg, #00ffff 0%, #00ccff 100%);
+            transform: scale(1.05);
+            box-shadow: 0 6px 20px rgba(0, 212, 255, 0.4);
+            color: #000;
+            text-decoration: none;
+        }
+    </style>
+</head>
+<body>
+
+<div class="header">
+    <div>
+        <h1><i class="fas fa-globe"></i> Global Shark Distribution Map</h1>
+        <p style="margin: 0; font-size: 0.9rem; color: #00d4ff;">Great White Shark (Carcharodon carcharias) - AquaMaps Data</p>
+    </div>
+    <div class="header-buttons">
+        <a href="/" class="header-btn">
+            <i class="fas fa-calculator"></i> Predictor
+        </a>
+    </div>
+</div>
+
+<div id="mapContainer"></div>
+
+<script>
+    // Data points from CSV - passed from Flask
+    var points = {{ points | tojson }};
+    
+    console.log("Total points:", points.length);
+    if (points.length > 0) {
+        console.log("Sample point:", points[0]);
+    }
+    
+    // Extract arrays for Plotly
+    var latitudes = [];
+    var longitudes = [];
+    var probabilities = [];
+    var cSquareCodes = [];
+    
+    points.forEach(function(point) {
+        try {
+            var lat = parseFloat(point['Center Lat']);
+            var lon = parseFloat(point['Center Long']);
+            var prob = parseFloat(point['Overall Probability']);
+            var code = point['C-Square Code'] || 'N/A';
+            
+            // Only include valid data
+            if (!isNaN(lat) && !isNaN(lon) && !isNaN(prob)) {
+                latitudes.push(lat);
+                longitudes.push(lon);
+                probabilities.push(prob);
+                cSquareCodes.push(code);
+            }
+        } catch(e) {
+            console.log("Error processing point:", e);
+        }
+    });
+    
+    console.log("Processed points:", latitudes.length);
+    if (probabilities.length > 0) {
+        console.log("Probability range:", Math.min(...probabilities), "to", Math.max(...probabilities));
+    }
+    
+    // Create the scatter_geo trace
+    var trace = {
+        type: 'scattergeo',
+        mode: 'markers',
+        lon: longitudes,
+        lat: latitudes,
+        marker: {
+            size: 6,
+            color: probabilities,
+            colorscale: 'Viridis',
+            showscale: true,
+            colorbar: {
+                title: {
+                    text: "Overall<br>Probability",
+                    font: { size: 12 }
+                },
+                thickness: 15,
+                len: 0.7,
+                tickformat: '.2f'
+            },
+            line: {
+                width: 0
+            },
+            opacity: 0.7
+        },
+        text: cSquareCodes,
+        hovertemplate: '<b>%{text}</b><br>' +
+                      'Latitude: %{lat:.2f}°<br>' +
+                      'Longitude: %{lon:.2f}°<br>' +
+                      'Probability: %{marker.color:.4f}<extra></extra>',
+        name: 'Shark Presence'
+    };
+    
+    var layout = {
+        title: {
+            text: 'Global Distribution of Great White Sharks',
+            font: { size: 16 }
+        },
+        geo: {
+            projection: { type: 'natural earth' },
+            showland: true,
+            landcolor: 'rgb(240, 240, 240)',
+            coastcolor: 'rgb(100, 100, 100)',
+            showocean: true,
+            oceancolor: 'rgb(200, 220, 240)',
+            showcountries: true,
+            countrycolor: 'rgb(180, 180, 180)',
+            countrywidth: 0.5
+        },
+        hovermode: 'closest',
+        margin: { r: 0, t: 50, l: 0, b: 0 },
+        height: window.innerHeight - 80,
+        paper_bgcolor: 'white',
+        plot_bgcolor: 'white'
+    };
+    
+    var config = {
+        responsive: true,
+        displayModeBar: true,
+        displaylogo: false,
+        modeBarButtonsToRemove: ['select2d', 'lasso2d'],
+        toImageButtonOptions: {
+            format: 'png',
+            filename: 'shark_distribution',
+            height: 800,
+            width: 1200,
+            scale: 2
+        }
+    };
+    
+    Plotly.newPlot('mapContainer', [trace], layout, config);
+    console.log("Map rendered successfully with " + latitudes.length + " points");
+</script>
+
+</body>
+</html>

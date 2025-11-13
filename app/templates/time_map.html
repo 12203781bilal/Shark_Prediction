@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8" />
+<title>Shark Climate Time Map</title>
+
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet-timedimension/1.1.1/leaflet.timedimension.control.min.css" />
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet-timedimension/1.1.1/leaflet.timedimension.min.js"></script>
+
+<style>
+#map { height: 100vh; width: 100%; }
+</style>
+</head>
+<body>
+
+<div id="map"></div>
+
+<script>
+var map = L.map('map', {
+    zoom: 2,
+    center: [20,0],
+    timeDimension: true,
+    timeDimensionControl: true,
+});
+
+L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png').addTo(map);
+
+var points = {{ points|tojson }};
+
+var geojson = {
+  "type": "FeatureCollection",
+  "features": points.map(function(p) {
+    return {
+      "type": "Feature",
+      "properties": {
+        "time": p.time,
+        "value": p.temperature_anomaly
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [p.lon, p.lat]
+      }
+    }
+  })
+};
+
+var tdLayer = L.timeDimension.layer.geoJson(L.geoJson(geojson, {
+    pointToLayer: function (feature, latlng) {
+        return L.circleMarker(latlng, {
+            radius: 5
+        });
+    }
+}), {
+    updateTimeDimension: true,
+    duration: 'P1D'
+});
+
+tdLayer.addTo(map);
+</script>
+
+</body>
+</html>

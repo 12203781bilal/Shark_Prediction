@@ -1,0 +1,44 @@
+{"timestamp": "2025-11-13T10:38:08.928159Z", "event_type": "TRAINING", "payload": {"status": "ready", "model": "RandomForest"}}
+{"timestamp": "2025-11-13T10:38:08.928987Z", "event_type": "TRAINING", "payload": {"file": "ocean_data_cleaned_and_merged.csv", "status": "started"}}
+{"timestamp": "2025-11-13T10:38:08.929512Z", "event_type": "TRAINING", "payload": {"status": "complete", "rows": 234, "columns": 4}}
+{"timestamp": "2025-11-13T10:38:08.929768Z", "event_type": "TRAINING", "payload": {"target": "Shark_Presence", "formula": "0.4*heat + 0.3*level + 0.3*ph"}}
+{"timestamp": "2025-11-13T10:38:08.930238Z", "event_type": "TRAINING", "payload": {"min": -123598527.6, "max": 170944730.10000002, "mean": -6403533.330341877}}
+{"timestamp": "2025-11-13T10:38:08.930629Z", "event_type": "TRAINING", "payload": {"features": 3, "samples": 234}}
+{"timestamp": "2025-11-13T10:38:08.930848Z", "event_type": "TRAINING", "payload": {"train_ratio": 0.8, "test_ratio": 0.2}}
+{"timestamp": "2025-11-13T10:38:08.931041Z", "event_type": "TRAINING", "payload": {"train_size": 187, "test_size": 47}}
+{"timestamp": "2025-11-13T10:38:08.931216Z", "event_type": "TRAINING", "payload": {"model_type": "RandomForestRegressor", "estimators": 200, "random_state": 42}}
+{"timestamp": "2025-11-13T10:38:08.931408Z", "event_type": "TRAINING", "payload": {"status": "started"}}
+{"timestamp": "2025-11-13T10:38:08.931577Z", "event_type": "TRAINING", "payload": {"status": "complete", "train_r2": 0.9999514372810149, "test_r2": 0.9999183298585879}}
+{"timestamp": "2025-11-13T10:38:08.931748Z", "event_type": "TRAINING", "payload": {"file": "shark_model.pkl", "status": "started"}}
+{"timestamp": "2025-11-13T10:38:08.931931Z", "event_type": "TRAINING", "payload": {"file": "shark_model.pkl", "status": "complete"}}
+{"timestamp": "2025-11-13T10:38:08.944134Z", "event_type": "PREDICTION", "payload": {"timestamp": "2025-11-11 13:40:21", "inputs": {"ocean_heat": -200000000, "sea_level": 4, "ocean_ph": 8}, "output": 0.42, "confidence": 0.95}}
+{"timestamp": "2025-11-13T10:38:08.944462Z", "event_type": "PREDICTION", "payload": {"timestamp": "2025-11-11 13:43:34", "inputs": {"ocean_heat_content": -200000000, "sea_level": 4, "ocean_ph": 8}, "output": 0.0, "confidence": 0.9999}}
+{"timestamp": "2025-11-13T10:38:08.944675Z", "event_type": "PREDICTION", "payload": {"timestamp": "2025-11-11 13:43:34", "inputs": {"ocean_heat_content": 200000000, "sea_level": 11, "ocean_ph": 8}, "output": 1.0, "confidence": 0.9999}}
+{"timestamp": "2025-11-13T10:38:08.944862Z", "event_type": "PREDICTION", "payload": {"timestamp": "2025-11-11 13:43:34", "inputs": {"ocean_heat_content": 0, "sea_level": 7, "ocean_ph": 8}, "output": 0.0, "confidence": 0.9999}}
+{"timestamp": "2025-11-13T10:38:08.945038Z", "event_type": "PREDICTION", "payload": {"timestamp": "2025-11-11 13:46:26", "inputs": {"ocean_heat_content": -200002.0, "sea_level": 5.0, "ocean_ph": 8.0}, "output": 0.0, "confidence": 0.9999}}
+{"timestamp": "2025-11-13T10:38:08.945208Z", "event_type": "PREDICTION", "payload": {"timestamp": "2025-11-11 16:37:46", "inputs": {"ocean_heat_content": -300000.0, "sea_level": 4.0, "ocean_ph": 8.0}, "output": 0.0, "confidence": 0.9999}}
+{"timestamp": "2025-11-13T10:38:08.945396Z", "event_type": "PREDICTION", "payload": {"timestamp": "2025-11-11 16:38:19", "inputs": {"ocean_heat_content": -20000000.0, "sea_level": 4.0, "ocean_ph": 8.0}, "output": 0.0, "confidence": 0.9999}}
+{"timestamp": "2025-11-13T10:38:08.945566Z", "event_type": "PREDICTION", "payload": {"timestamp": "2025-11-11 16:38:36", "inputs": {"ocean_heat_content": 1221.0, "sea_level": 8.0, "ocean_ph": 9.0}, "output": 0.0, "confidence": 0.9999}}
+{"timestamp": "2025-11-13T10:38:08.945734Z", "event_type": "PREDICTION", "payload": {"timestamp": "2025-11-11 16:39:08", "inputs": {"ocean_heat_content": 5200000.0, "sea_level": 8.0, "ocean_ph": 7.0}, "output": 1.0, "confidence": 0.9999}}
+{"timestamp": "2025-11-13T10:38:08.956168Z", "event_type": "ACTIVITY", "payload": {"timestamp": "2025-11-11 13:40:21", "action": "System Startup", "details": "Logging system initialized"}}
+{"timestamp": "2025-11-13T10:38:08.956539Z", "event_type": "ACTIVITY", "payload": {"timestamp": "2025-11-11 13:42:55", "action": "Model Training Started", "details": "RandomForestRegressor training initiated"}}
+{"timestamp": "2025-11-13T10:38:08.956794Z", "event_type": "ACTIVITY", "payload": {"timestamp": "2025-11-11 13:42:55", "action": "Model Training Completed", "details": "R\u00b2 Score: 0.9999"}}
+{"timestamp": "2025-11-13T10:38:08.967136Z", "event_type": "ERROR", "payload": {"timestamp": "2025-11-11 13:40:21", "error_type": "WARNING", "error_message": "This is a test error message", "context": {"context": "testing"}}}
+{"timestamp": "2025-11-13T10:38:08.979598Z", "event_type": "CHANGE", "payload": {"timestamp": "2025-11-11 13:40:21", "change_type": "CODE_MODIFICATION", "file": "app/model.py", "description": "Added logging to predictions", "before": null, "after": null}}
+{"timestamp": "2025-11-13T10:38:08.980768Z", "event_type": "ACTIVITY", "payload": {"action": "SMOKE_TEST", "details": "testing unified log"}}
+{"timestamp": "2025-11-13T13:10:29.720881Z", "event_type": "ACTIVITY", "payload": {"action": "Model Training Started", "details": "RandomForestRegressor training initiated"}}
+{"timestamp": "2025-11-13T13:10:29.721992Z", "event_type": "TRAINING", "payload": {"event": "DATA_LOADING", "data": {"file": "ocean_data_cleaned_and_merged.csv", "status": "started"}}}
+{"timestamp": "2025-11-13T13:10:29.732463Z", "event_type": "TRAINING", "payload": {"event": "DATA_LOADING", "data": {"status": "complete", "rows": 234, "columns": 4}}}
+{"timestamp": "2025-11-13T13:10:29.733316Z", "event_type": "TRAINING", "payload": {"event": "TARGET_CREATION", "data": {"target": "Shark_Presence", "formula": "0.4*heat + 0.3*level + 0.3*ph"}}}
+{"timestamp": "2025-11-13T13:10:29.741496Z", "event_type": "TRAINING", "payload": {"event": "TARGET_STATS", "data": {"min": -36.0, "max": 45.3, "mean": -3.5884615384615395}}}
+{"timestamp": "2025-11-13T13:10:29.746842Z", "event_type": "TRAINING", "payload": {"event": "FEATURE_PREPARATION", "data": {"features": 3, "samples": 234}}}
+{"timestamp": "2025-11-13T13:10:29.747773Z", "event_type": "TRAINING", "payload": {"event": "DATA_SPLIT", "data": {"train_ratio": 0.8, "test_ratio": 0.2}}}
+{"timestamp": "2025-11-13T13:10:29.756361Z", "event_type": "TRAINING", "payload": {"event": "DATA_SPLIT", "data": {"train_size": 187, "test_size": 47}}}
+{"timestamp": "2025-11-13T13:10:29.757476Z", "event_type": "TRAINING", "payload": {"event": "MODEL_CREATION", "data": {"model_type": "RandomForestRegressor", "estimators": 200, "random_state": 42}}}
+{"timestamp": "2025-11-13T13:10:29.758401Z", "event_type": "TRAINING", "payload": {"event": "MODEL_TRAINING", "data": {"status": "started"}}}
+{"timestamp": "2025-11-13T13:10:30.250117Z", "event_type": "TRAINING", "payload": {"event": "MODEL_TRAINING", "data": {"status": "complete", "train_r2": 0.9999476976950856, "test_r2": 0.9998233574286856}}}
+{"timestamp": "2025-11-13T13:10:30.252851Z", "event_type": "TRAINING", "payload": {"event": "MODEL_SAVE", "data": {"file": "shark_model.pkl", "status": "started"}}}
+{"timestamp": "2025-11-13T13:10:30.271633Z", "event_type": "TRAINING", "payload": {"event": "MODEL_SAVE", "data": {"file": "shark_model.pkl", "status": "complete"}}}
+{"timestamp": "2025-11-13T13:10:30.272946Z", "event_type": "ACTIVITY", "payload": {"action": "Model Training Completed", "details": "R\u00b2 Score: 0.9998"}}
+{"timestamp": "2025-11-13T15:16:55.706626Z", "event_type": "PREDICTION", "payload": {"inputs": {"ocean_heat_content": 90.0, "sea_level": 5.0, "ocean_ph": 8.0}, "output": 1.0, "confidence": 0.9999}}
+{"timestamp": "2025-11-13T15:21:48.978362Z", "event_type": "PREDICTION", "payload": {"inputs": {"ocean_heat_content": 90.0, "sea_level": 5.0, "ocean_ph": 8.0}, "output": 1.0, "confidence": 0.9999}}

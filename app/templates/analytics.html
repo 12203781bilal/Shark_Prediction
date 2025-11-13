@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Analytics Dashboard - Shark Prediction</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.plot.ly/plotly-latest.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            min-height: 100vh;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #0f3460 0%, #16213e 100%);
+            color: white;
+            padding: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 4px 12px rgba(0, 212, 255, 0.2);
+        }
+        
+        .header h1 {
+            font-size: 1.8rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .header-nav {
+            display: flex;
+            gap: 15px;
+        }
+        
+        .nav-btn {
+            background: linear-gradient(135deg, #00d4ff 0%, #0099cc 100%);
+            color: #000;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 6px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .nav-btn:hover {
+            background: linear-gradient(135deg, #00ffff 0%, #00ccff 100%);
+            transform: scale(1.05);
+            box-shadow: 0 6px 20px rgba(0, 212, 255, 0.4);
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 30px auto;
+            padding: 0 20px;
+        }
+        
+        .dashboard {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .stat-card {
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
+        }
+        
+        .stat-title {
+            font-size: 0.9rem;
+            color: #666;
+            margin-bottom: 10px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        
+        .stat-value {
+            font-size: 2rem;
+            font-weight: 700;
+            color: #0f3460;
+            margin: 10px 0;
+        }
+        
+        .stat-detail {
+            font-size: 0.85rem;
+            color: #888;
+            margin: 5px 0;
+        }
+        
+        .chart-container {
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            margin-bottom: 30px;
+        }
+        
+        .chart-title {
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: #0f3460;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        #timelineChart, #heatChart, #correlationChart, #distributionChart {
+            width: 100%;
+            height: 500px;
+        }
+        
+        .chart-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(600px, 1fr));
+            gap: 20px;
+            margin-top: 30px;
+        }
+        
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: #666;
+        }
+        
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #00d4ff;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .footer {
+            text-align: center;
+            padding: 20px;
+            color: #666;
+            margin-top: 40px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="header">
+    <h1><i class="fas fa-chart-line"></i> Ocean Climate Analytics</h1>
+    <div class="header-nav">
+        <a href="/" class="nav-btn"><i class="fas fa-calculator"></i> Predictor</a>
+        <a href="/map" class="nav-btn"><i class="fas fa-globe"></i> Map</a>
+    </div>
+</div>
+
+<div class="container">
+    <!-- Embedded analytics video -->
+    <div class="chart-container" style="margin-bottom:20px; text-align:center;">
+        <div class="chart-title"><i class="fas fa-video"></i> Due to Ships</div>
+        <video id="analyticsVideo" controls style="max-width:100%; height:auto; border-radius:8px; box-shadow:0 4px 12px rgba(0,0,0,0.1);">
+            <source src="/static/video/whale.mp4" type="video/mp4">
+            Your browser does not support the video tag.
+        </video>
+    </div>
+    <!-- Statistics Dashboard -->
+    <div class="dashboard">
+        <div class="stat-card">
+            <div class="stat-title"><i class="fas fa-thermometer-half"></i> Ocean Heat Content</div>
+            <div class="stat-value" id="heatMean">-</div>
+            <div class="stat-detail">Mean: <span id="heatMeanVal">-</span></div>
+            <div class="stat-detail">Range: <span id="heatRange">-</span></div>
+        </div>
+        
+        <div class="stat-card">
+            <div class="stat-title"><i class="fas fa-water"></i> Sea Level</div>
+            <div class="stat-value" id="levelMean">-</div>
+            <div class="stat-detail">Mean: <span id="levelMeanVal">-</span></div>
+            <div class="stat-detail">Range: <span id="levelRange">-</span></div>
+        </div>
+        
+        <div class="stat-card">
+            <div class="stat-title"><i class="fas fa-droplet"></i> Ocean pH</div>
+            <div class="stat-value" id="phMean">-</div>
+            <div class="stat-detail">Mean: <span id="phMeanVal">-</span></div>
+            <div class="stat-detail">Range: <span id="phRange">-</span></div>
+        </div>
+    </div>
+    
+    <!-- Timeline Charts -->
+    <div class="chart-container">
+        <div class="chart-title"><i class="fas fa-timeline"></i> Ocean Heat Content Over Time</div>
+        <div id="timelineChart"></div>
+    </div>
+    
+    <div class="chart-grid">
+        <div class="chart-container">
+            <div class="chart-title"><i class="fas fa-water"></i> Sea Level Trend</div>
+            <div id="seaLevelChart" style="height: 400px;"></div>
+        </div>
+        
+        <div class="chart-container">
+            <div class="chart-title"><i class="fas fa-droplet"></i> Ocean pH Over Time</div>
+            <div id="phChart" style="height: 400px;"></div>
+        </div>
+    </div>
+    
+    <!-- Combined View -->
+    <div class="chart-container">
+        <div class="chart-title"><i class="fas fa-layer-group"></i> All Parameters Comparison</div>
+        <div id="comparisonChart" style="height: 500px;"></div>
+    </div>
+</div>
+
+<div class="footer">
+    <p>Ocean Climate Data Analysis | Real-time Updates from AquaMaps Dataset</p>
+</div>
+
+<script>
+    // Load data from server
+    const timelineData = {{ timeline_data | safe }};
+    const stats = {{ stats | safe }};
+    
+    console.log('Timeline data loaded:', timelineData);
+    console.log('Stats loaded:', stats);
+    
+    // Update statistics cards
+    function updateStats() {
+        // Ocean Heat Content
+        document.getElementById('heatMean').textContent = Math.round(stats.ocean_heat.mean);
+        document.getElementById('heatMeanVal').textContent = stats.ocean_heat.mean.toFixed(2);
+        document.getElementById('heatRange').textContent = `${stats.ocean_heat.min.toFixed(0)} to ${stats.ocean_heat.max.toFixed(0)}`;
+        
+        // Sea Level
+        document.getElementById('levelMean').textContent = Math.round(stats.sea_level.mean);
+        document.getElementById('levelMeanVal').textContent = stats.sea_level.mean.toFixed(2);
+        document.getElementById('levelRange').textContent = `${stats.sea_level.min.toFixed(0)} to ${stats.sea_level.max.toFixed(0)}`;
+        
+        // Ocean pH
+        document.getElementById('phMean').textContent = stats.ocean_ph.mean.toFixed(1);
+        document.getElementById('phMeanVal').textContent = stats.ocean_ph.mean.toFixed(2);
+        document.getElementById('phRange').textContent = `${stats.ocean_ph.min.toFixed(1)} to ${stats.ocean_ph.max.toFixed(1)}`;
+    }
+    
+    // Create Timeline Chart
+    function createTimelineChart() {
+        const trace = {
+            type: 'scatter',
+            mode: 'lines+markers',
+            x: timelineData.dates,
+            y: timelineData.ocean_heat,
+            name: 'Ocean Heat Content',
+            line: {
+                color: '#FF6B6B',
+                width: 3
+            },
+            marker: {
+                size: 5,
+                color: '#FF6B6B'
+            },
+            fill: 'tozeroy',
+            fillcolor: 'rgba(255, 107, 107, 0.2)'
+        };
+        
+        const layout = {
+            title: 'Ocean Heat Content Trend (2005-2024)',
+            xaxis: { title: 'Date' },
+            yaxis: { title: 'Heat Content (2-digit normalized)' },
+            hovermode: 'x unified',
+            plot_bgcolor: 'rgba(240, 240, 240, 0.5)',
+            paper_bgcolor: 'white',
+            margin: { t: 50, b: 50, l: 60, r: 40 }
+        };
+        
+        Plotly.newPlot('timelineChart', [trace], layout, { responsive: true });
+    }
+    
+    // Create Sea Level Chart
+    function createSeaLevelChart() {
+        const trace = {
+            type: 'scatter',
+            mode: 'lines+markers',
+            x: timelineData.dates,
+            y: timelineData.sea_level,
+            name: 'Sea Level',
+            line: {
+                color: '#4ECDC4',
+                width: 3
+            },
+            marker: {
+                size: 5,
+                color: '#4ECDC4'
+            }
+        };
+        
+        const layout = {
+            xaxis: { title: 'Date' },
+            yaxis: { title: 'Sea Level (meters)' },
+            hovermode: 'x unified',
+            plot_bgcolor: 'rgba(240, 240, 240, 0.5)',
+            paper_bgcolor: 'white',
+            margin: { t: 40, b: 50, l: 60, r: 40 }
+        };
+        
+        Plotly.newPlot('seaLevelChart', [trace], layout, { responsive: true });
+    }
+    
+    // Create Ocean pH Chart
+    function createPhChart() {
+        const trace = {
+            type: 'scatter',
+            mode: 'lines+markers',
+            x: timelineData.dates,
+            y: timelineData.ocean_ph,
+            name: 'Ocean pH',
+            line: {
+                color: '#95E1D3',
+                width: 3
+            },
+            marker: {
+                size: 5,
+                color: '#95E1D3'
+            }
+        };
+        
+        const layout = {
+            xaxis: { title: 'Date' },
+            yaxis: { title: 'pH Level' },
+            hovermode: 'x unified',
+            plot_bgcolor: 'rgba(240, 240, 240, 0.5)',
+            paper_bgcolor: 'white',
+            margin: { t: 40, b: 50, l: 60, r: 40 }
+        };
+        
+        Plotly.newPlot('phChart', [trace], layout, { responsive: true });
+    }
+    
+    // Create Comparison Chart
+    function createComparisonChart() {
+        // Normalize all data to 0-100 scale for comparison
+        const heatNorm = timelineData.ocean_heat.map(v => ((v - stats.ocean_heat.min) / (stats.ocean_heat.max - stats.ocean_heat.min)) * 100);
+        const levelNorm = timelineData.sea_level.map(v => ((v - stats.sea_level.min) / (stats.sea_level.max - stats.sea_level.min)) * 100);
+        const phNorm = timelineData.ocean_ph.map(v => ((v - stats.ocean_ph.min) / (stats.ocean_ph.max - stats.ocean_ph.min)) * 100);
+        
+        const trace1 = {
+            type: 'scatter',
+            mode: 'lines',
+            x: timelineData.dates,
+            y: heatNorm,
+            name: 'Heat Content',
+            line: { color: '#FF6B6B', width: 2 }
+        };
+        
+        const trace2 = {
+            type: 'scatter',
+            mode: 'lines',
+            x: timelineData.dates,
+            y: levelNorm,
+            name: 'Sea Level',
+            line: { color: '#4ECDC4', width: 2 }
+        };
+        
+        const trace3 = {
+            type: 'scatter',
+            mode: 'lines',
+            x: timelineData.dates,
+            y: phNorm,
+            name: 'Ocean pH',
+            line: { color: '#95E1D3', width: 2 }
+        };
+        
+        const layout = {
+            title: 'Normalized Comparison (0-100 scale)',
+            xaxis: { title: 'Date' },
+            yaxis: { title: 'Normalized Value' },
+            hovermode: 'x unified',
+            plot_bgcolor: 'rgba(240, 240, 240, 0.5)',
+            paper_bgcolor: 'white',
+            margin: { t: 50, b: 50, l: 60, r: 40 }
+        };
+        
+        Plotly.newPlot('comparisonChart', [trace1, trace2, trace3], layout, { responsive: true });
+    }
+    
+    // Initialize all charts
+    function initializeCharts() {
+        if (!timelineData.dates || timelineData.dates.length === 0) {
+            console.error('No data available');
+            return;
+        }
+        
+        updateStats();
+        createTimelineChart();
+        createSeaLevelChart();
+        createPhChart();
+        createComparisonChart();
+        
+        console.log('All charts initialized successfully');
+    }
+    
+    // Wait for Plotly to load and then initialize
+    if (typeof Plotly !== 'undefined') {
+        initializeCharts();
+    } else {
+        window.addEventListener('load', initializeCharts);
+    }
+</script>
+
+</body>
+</html>
