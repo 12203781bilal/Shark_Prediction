@@ -12,8 +12,10 @@ logger.info("=" * 60)
 logger.info("STARTING FLASK APPLICATION")
 logger.info("=" * 60)
 
+# Create Flask app using factory
 app = create_app()
 
-if __name__ == "__main__":
-    logger.info("Running Flask app on http://localhost:5000")
-    app.run(debug=True)
+# IMPORTANT:
+# Do NOT use app.run() on Render.
+# Gunicorn will start the app for production.
+# So we remove the if __name__ == "__main__" block completely.
